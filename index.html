@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>2026 名古屋・北陸夫妻自由行</title>
+
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            indigoJP: '#23406B',
+            paper: '#F8F7F4',
+            cardBorder: '#EAE6DF',
+            shinkansen: '#0E7C7B',
+            meitetsu: '#7B4B94',
+            busOrange: '#C85A32',
+            spotRed: '#C83E37',
+            ink: '#1F2937',
+            muted: '#6B7280'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 2px 10px rgba(35, 64, 107, 0.04)',
+            nav: '0 -4px 16px rgba(35, 64, 107, 0.06)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 日系清爽基礎設定與 iPhone Safe Area 適配 */
+    html, body {
+      background-color: #F8F7F4;
+      color: #1F2937;
+      font-family: "Noto Sans TC", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* 隱藏橫向捲軸但保留流暢滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 底部安全區域內距 */
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+    }
+    .main-bottom-space {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+    }
+
+    /* 地圖節點選中脈動動畫 */
+    @keyframes nodePulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePulse 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* 淡入切換動畫 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased selection:bg-indigoJP/15">
+
+  <!-- 主容器：限制最大寬度讓桌面檢視也維持手機精緻比例 -->
+  <div class="mx-auto max-w-md min-h-screen flex flex-col relative bg-paper">
+
+    <!-- ==================== 頂部標題列 ==================== -->
+    <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-cardBorder px-4 pt-3 pb-2.5">
+      <div class="flex items-baseline justify-between">
+        <div>
+          <h1 class="text-lg font-bold tracking-wide text-indigoJP">2026 名古屋・北陸</h1>
+          <p class="text-xs text-muted mt-0.5">12/13–12/23｜11天10晚・夫妻自由行</p>
+        </div>
+        <span id="header-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-indigoJP/10 text-indigoJP">
+          環狀路線
+        </span>
+      </div>
+    </header>
+
+    <!-- ==================== 主內容區 ==================== -->
+    <main class="flex-1 px-4 pt-3 main-bottom-space">
+
+      <!-- =========================================================
+           TAB 1: 地圖首頁 (預設)
+      ========================================================== -->
+      <section id="tab-map" class="tab-panel space-y-3.5 animate-fade">
+        <!-- 互動環狀路線 SVG 地圖卡片 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-3">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-semibold text-indigoJP">點擊地點查看速覽與導航</span>
+            <span class="text-[11px] text-muted">逆時針環狀路線</span>
+          </div>
+
+          <!-- SVG 互動地圖 -->
+          <div class="relative w-full rounded-xl bg-[#F4F3EE] border border-cardBorder/80 overflow-hidden">
+            <svg id="route-svg" viewBox="0 0 360 410" class="w-full h-auto block select-none" role="img" aria-label="名古屋北陸環狀路線互動地圖">
+              <!-- 背景極淡海陸意象 -->
+              <path d="M 0,0 L 145,0 Q 155,75 118,145 Q 80,210 58,255 L 0,255 Z" fill="#E6EEF5" opacity="0.65" />
+              <path d="M 155,0 L 245,0 L 235,68 Q 205,78 188,65 Q 175,45 155,48 Z" fill="#E6EEF5" opacity="0.65" />
+              <path d="M 95,320 Q 125,340 130,385 L 148,410 L 80,410 Z" fill="#E6EEF5" opacity="0.55" />
+              <!-- 琵琶湖意象 -->
+              <ellipse cx="78" cy="306" rx="14" ry="22" transform="rotate(18 78 306)" fill="#DCE8F2" />
+
+              <!-- 海域名稱 -->
+              <text x="36" y="74" font-size="10" fill="#7A94B0" font-weight="500" letter-spacing="2">日本海</text>
+              <text x="200" y="34" font-size="9" fill="#7A94B0" font-weight="500">富山灣</text>
+              <text x="52" y="338" font-size="8.5" fill="#7A94B0">琵琶湖</text>
+              <text x="108" y="374" font-size="8.5" fill="#7A94B0">伊勢灣</text>
+
+              <!-- 指北針 -->
+              <g transform="translate(26, 26)">
+                <text x="0" y="-6" text-anchor="middle" font-size="9" font-weight="700" fill="#23406B">N</text>
+                <path d="M 0,-2 L -4,10 L 0,7 L 4,10 Z" fill="#23406B" />
+              </g>
+
+              <!-- ========== 路線連接線 ========== -->
+              <!-- 名鐵：中部機場 T1 -> 名古屋港 -> 名古屋站 -> 犬山 -->
+              <path d="M 164,382 L 172,344 L 174,316 L 194,274" fill="none" stroke="#7B4B94" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- JR 高山本線：名古屋站 -> 犬山旁 -> 下呂 -> 高山 -->
+              <path d="M 174,316 C 185,296 205,286 226,265 C 242,248 250,234 252,212 C 254,192 252,174 248,156" fill="none" stroke="#23406B" stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- 高速巴士虛線：高山 -> 白川鄉 -> 富山 -->
+              <path d="M 248,156 C 228,144 214,140 198,136 C 194,116 208,96 228,74" fill="none" stroke="#C85A32" stroke-width="2.6" stroke-dasharray="5,4" stroke-linecap="round" />
+
+              <!-- 愛之風富山鐵道 & JR 氷見線/城端線：富山 -> 高岡 -> 雨晴海岸 & 高岡 -> 新高岡 -->
+              <path d="M 228,74 L 188,68" fill="none" stroke="#23406B" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M 188,68 L 192,42" fill="none" stroke="#23406B" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M 188,68 L 172,78" fill="none" stroke="#23406B" stroke-width="2.2" stroke-linecap="round" />
+
+              <!-- 北陸新幹線：新高岡 -> 金澤 -> 敦賀 -->
+              <path d="M 172,78 C 154,88 144,96 132,106 C 110,144 88,186 68,236" fill="none" stroke="#0E7C7B" stroke-width="2.8" stroke-linecap="round" />
+
+              <!-- JR 特急白鷺 & 琵琶湖線：敦賀 -> 米原 -> 彥根 -->
+              <path d="M 68,236 C 74,258 84,274 96,288 L 84,304" fill="none" stroke="#23406B" stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- 東海道新幹線：米原 -> 名古屋站 -->
+              <path d="M 96,288 C 122,294 148,302 174,316" fill="none" stroke="#0E7C7B" stroke-width="2.8" stroke-linecap="round" />
+
+              <!-- 節點容器（由 JS 動態渲染以綁定點擊與脈動） -->
+              <g id="svg-nodes"></g>
+            </svg>
+          </div>
+
+          <!-- 圖例 -->
+          <div class="grid grid-cols-3 gap-y-1.5 gap-x-2 mt-2.5 px-1 text-[11px] text-muted">
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-0.5 bg-indigoJP inline-block rounded"></span><span>JR / 愛之風</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-0.5 bg-shinkansen inline-block rounded"></span><span>新幹線</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-0.5 bg-meitetsu inline-block rounded"></span><span>名鐵</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 border-t-2 border-dashed border-busOrange inline-block"></span><span>高速巴士</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full border-2 border-indigoJP bg-white inline-block"></span><span>車站 / 機場</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 bg-spotRed rotate-45 inline-block"></span><span>代表景點</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 點擊地圖節點後的「地點速覽卡片」 -->
+        <div id="map-preview-card" class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 transition-all">
+          <!-- JS 動態填入 -->
+        </div>
+
+        <!-- 日期與景點速查表 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card overflow-hidden">
+          <div class="px-4 py-3 border-b border-cardBorder flex items-center justify-between">
+            <h2 class="text-sm font-bold text-indigoJP">日期與景點速查</h2>
+            <span class="text-[11px] text-muted">點選看當日行程</span>
+          </div>
+          <div id="quick-day-list" class="divide-y divide-cardBorder/80">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: 行程 (D1~D11)
+      ========================================================== -->
+      <section id="tab-itinerary" class="tab-panel hidden space-y-3 animate-fade">
+        <!-- 橫向日期選擇列 -->
+        <div class="sticky top-[57px] z-20 -mx-4 px-4 py-2 bg-paper/95 backdrop-blur-sm border-b border-cardBorder/70">
+          <div id="day-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+
+        <!-- 當日行程詳情卡片容器 (支援左右滑動) -->
+        <div id="day-detail-container" class="space-y-3 touch-pan-y">
+          <!-- JS 動態填入 -->
+        </div>
+
+        <!-- 上一天 / 下一天 單手切換按鈕 -->
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button id="btn-prev-day" class="flex-1 py-3 px-4 rounded-[16px] bg-white border border-cardBorder text-sm font-medium text-indigoJP active:scale-[0.98] transition disabled:opacity-35">
+            ← 上一天
+          </button>
+          <button id="btn-next-day" class="flex-1 py-3 px-4 rounded-[16px] bg-indigoJP text-white text-sm font-medium active:scale-[0.98] transition disabled:opacity-35">
+            下一天 →
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: 票券與交通速查
+      ========================================================== -->
+      <section id="tab-tickets" class="tab-panel hidden space-y-3.5 animate-fade">
+        <!-- 航班卡片 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-indigoJP">已訂航班｜樂桃航空</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-paper text-muted border border-cardBorder">2人來回</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="rounded-xl bg-paper p-3 border border-cardBorder/80">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-indigoJP">去程 12/13 (日)</span>
+                <span class="font-semibold text-shinkansen">MM724</span>
+              </div>
+              <div class="flex items-center justify-between text-sm font-semibold">
+                <span>桃園 T1 <span class="text-indigoJP">02:55</span></span>
+                <span class="text-muted text-xs">→</span>
+                <span>中部機場 T1 <span class="text-indigoJP">06:25</span></span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-paper p-3 border border-cardBorder/80">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-indigoJP">回程 12/23 (三)</span>
+                <span class="font-semibold text-shinkansen">MM723</span>
+              </div>
+              <div class="flex items-center justify-between text-sm font-semibold">
+                <span>中部機場 T1 <span class="text-indigoJP">22:50</span></span>
+                <span class="text-muted text-xs">→</span>
+                <span>桃園 T1 <span class="text-indigoJP">01:30+1</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 已訂 6 段 JR 與巴士 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-indigoJP">已訂 6 段 JR / 巴士</h2>
+            <span class="text-xs font-bold text-indigoJP">合計 ¥41,320</span>
+          </div>
+          <div id="booked-tickets-list" class="space-y-2.5">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+
+        <!-- 實用搭乘錦囊 (摺疊卡片) -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card overflow-hidden">
+          <div class="px-4 py-3 border-b border-cardBorder">
+            <h2 class="text-sm font-bold text-indigoJP">實用搭乘錦囊</h2>
+          </div>
+          <div id="tips-accordion" class="divide-y divide-cardBorder">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+
+        <!-- 日文站名大字卡速查 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-indigoJP">日文站名大字卡</h2>
+            <span class="text-[11px] text-muted">點擊放大給站員看</span>
+          </div>
+          <div id="station-grid" class="grid grid-cols-2 gap-2">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: 住宿與待辦清單
+      ========================================================== -->
+      <section id="tab-stay" class="tab-panel hidden space-y-3.5 animate-fade">
+        <!-- 7 間飯店清單 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-indigoJP">住宿飯店清單</h2>
+            <span class="text-xs font-medium text-muted">7 間・共 10 晚</span>
+          </div>
+          <div id="hotels-list" class="space-y-2.5">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+
+        <!-- 行前與旅途待辦清單 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-indigoJP">行前與旅途待辦</h2>
+              <p id="todo-progress" class="text-[11px] text-muted mt-0.5">已完成 0 / 8</p>
+            </div>
+            <button id="btn-reset-todo" class="text-[11px] text-muted underline px-2 py-1 active:text-indigoJP">
+              重置勾選
+            </button>
+          </div>
+          <div id="todo-list" class="space-y-2">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 底部 4 大分頁導覽列 ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-md bg-white/95 backdrop-blur-md border-t border-cardBorder shadow-nav pb-safe">
+      <div class="grid grid-cols-4 h-14">
+        <button data-tab="map" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-indigoJP font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+          <span class="text-[11px]">地圖</span>
+        </button>
+
+        <button data-tab="itinerary" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px]">行程</span>
+        </button>
+
+        <button data-tab="tickets" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+          </svg>
+          <span class="text-[11px]">票券</span>
+        </button>
+
+        <button data-tab="stay" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="text-[11px]">住宿</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== 日文站名大字卡全螢幕 Modal ==================== -->
+  <div id="station-modal" class="fixed inset-0 z-50 hidden bg-indigoJP/95 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-white rounded-[20px] p-6 text-center space-y-4 shadow-2xl">
+      <div class="text-xs font-medium text-muted" id="modal-st-zh"></div>
+      <div class="py-6 border-y border-cardBorder">
+        <div class="text-4xl font-bold text-indigoJP tracking-wider leading-snug" id="modal-st-jp"></div>
+        <div class="text-lg font-medium text-shinkansen mt-2 tracking-widest" id="modal-st-kana"></div>
+      </div>
+      <p class="text-xs text-muted" id="modal-st-note"></p>
+      <button id="btn-close-modal" class="w-full py-3 rounded-xl bg-indigoJP text-white text-sm font-semibold active:scale-[0.98] transition">
+        關閉
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 工具函式：產生 Google Maps 搜尋連結
+    // =========================================================================
+    function gmapUrl(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    // =========================================================================
+    // 1. 地圖節點資料 (依環狀路線地理相對位置)
+    // =========================================================================
+    const MAP_NODES = [
+      { id: 'centrair', name: '中部機場 T1', x: 164, y: 382, lx: 174, ly: 386, anchor: 'start', type: 'station', dayIndex: 0, dates: '12/13・12/23', summary: 'MM724 抵達 / MM723 返台，搭名鐵 μ-SKY 往返名古屋', mapQuery: '中部国際空港 第1ターミナル' },
+      { id: 'aquarium', name: '名古屋港水族館', x: 172, y: 344, lx: 183, ly: 348, anchor: 'start', type: 'spot', dayIndex: 9, dates: '12/22', summary: '名港線名古屋港站3號出口步5分，冬季 9:30–17:00', mapQuery: '名古屋港水族館' },
+      { id: 'nagoya', name: '名古屋站', x: 174, y: 316, lx: 162, ly: 320, anchor: 'end', type: 'station', dayIndex: 0, dates: '12/13・12/19–23', summary: 'JR/名鐵轉乘樞紐，12/13 領 5489 紙票搭ひだ5號；12/20 起連住3晚', mapQuery: '名古屋駅' },
+      { id: 'inuyama', name: '犬山', x: 194, y: 274, lx: 204, ly: 278, anchor: 'start', type: 'station', dayIndex: 6, dates: '12/19–20', summary: '犬山城、有樂苑、城下町，宿犬山有樂苑花園英迪格', mapQuery: '犬山遊園駅' },
+      { id: 'gero', name: '下呂', x: 252, y: 212, lx: 263, ly: 216, anchor: 'start', type: 'station', dayIndex: 0, dates: '12/13–14', summary: '下呂溫泉街、白鷺乃湯足湯，宿水明館泡湯', mapQuery: '下呂駅' },
+      { id: 'takayama', name: '高山', x: 248, y: 156, lx: 259, ly: 160, anchor: 'start', type: 'station', dayIndex: 1, dates: '12/14–15', summary: '宮川朝市、高山陣屋、三町老街、飛驒牛晚餐', mapQuery: '高山駅' },
+      { id: 'shirakawa', name: '白川鄉（荻町）', x: 198, y: 136, lx: 187, ly: 140, anchor: 'end', type: 'station', dayIndex: 2, dates: '12/15', summary: '合掌聚落停留 6 小時（08:10–14:10），先寄物再散步午餐', mapQuery: '白川郷バスターミナル' },
+      { id: 'toyama', name: '富山', x: 228, y: 74, lx: 239, ly: 78, anchor: 'start', type: 'station', dayIndex: 2, dates: '12/15–16', summary: '白川鄉巴士 15:30 抵達富山站前，宿 Hotel JAL City Toyama', mapQuery: '富山駅' },
+      { id: 'amaharashi', name: '雨晴海岸', x: 192, y: 42, lx: 203, ly: 46, anchor: 'start', type: 'spot', dayIndex: 3, dates: '12/16', summary: '高岡搭 JR 氷見線往返，眺望立山連峰絕景', mapQuery: '雨晴海岸' },
+      { id: 'takaoka', name: '高岡', x: 188, y: 68, lx: 178, ly: 63, anchor: 'end', type: 'station', dayIndex: 3, dates: '12/16', summary: '寄放行李、轉乘 JR 氷見線往返雨晴與城端線往新高岡', mapQuery: '高岡駅' },
+      { id: 'shintakaoka', name: '新高岡', x: 172, y: 78, lx: 162, ly: 82, anchor: 'end', type: 'station', dayIndex: 3, dates: '12/16', summary: '轉乘北陸新幹線往金澤（約15分）', mapQuery: '新高岡駅' },
+      { id: 'kanazawa', name: '金澤', x: 132, y: 106, lx: 120, ly: 108, anchor: 'end', type: 'station', dayIndex: 4, dates: '12/16–17', summary: '近江町市場、尾山神社、金澤城、兼六園；12/16 先領 JR 紙票', mapQuery: '金沢駅' },
+      { id: 'tsuruga', name: '敦賀', x: 68, y: 236, lx: 58, ly: 240, anchor: 'end', type: 'station', dayIndex: 4, dates: '12/17', summary: '北陸新幹線轉特急白鷺號（轉乘時間 35 分）', mapQuery: '敦賀駅' },
+      { id: 'maibara', name: '米原', x: 96, y: 288, lx: 85, ly: 285, anchor: 'end', type: 'station', dayIndex: 4, dates: '12/17・12/19', summary: '12/17 轉琵琶湖線往彥根；12/19 搭 07:57 ひかり638 號往名古屋', mapQuery: '米原駅' },
+      { id: 'hikone', name: '彥根', x: 84, y: 304, lx: 73, ly: 312, anchor: 'end', type: 'station', dayIndex: 5, dates: '12/17–19', summary: '連住2晚輕裝漫遊：彥根城、玄宮園、夢京橋城堡道路', mapQuery: '彦根駅' }
+    ];
+
+    // =========================================================================
+    // 2. 11 天每日詳細行程資料
+    // =========================================================================
+    const DAYS = [
+      {
+        day: 1, date: '12/13', weekday: '日',
+        title: '中部機場 → 名古屋 → 下呂',
+        shortSpots: '下呂溫泉街、足湯、水明館',
+        moveTime: '乘車約 2h20m–2h30m（不含入境取票）',
+        booked: [
+          { time: '02:55 → 06:25', name: '樂桃 MM724', detail: '桃園 T1 → 中部機場 T1', badge: '航班' },
+          { time: '09:39 → 11:29', name: 'JR 特急 ひだ 5 號', detail: '名古屋 → 下呂｜6車 17C/17D', badge: '5489紙票' }
+        ],
+        stops: [
+          { name: '中部國際機場 第1航廈', note: '06:25 抵達入境，現場買普通票+特別車輛券搭 μ-SKY', mapQuery: '中部国際空港 第1ターミナル' },
+          { name: '名鐵名古屋站 / JR 名古屋站', note: '先至 JR 5489 窗口/售票機領紙票、視時間吃早餐', mapQuery: 'JR名古屋駅' },
+          { name: 'JR 下呂站', note: '11:29 抵達，先向水明館確認寄放行李', mapQuery: '下呂駅' },
+          { name: '下呂溫泉街・白鷺乃湯', note: '午餐、溫泉街與足湯散步', mapQuery: '白鷺の湯 下呂' }
+        ],
+        tips: [
+          'μ-SKY 進閘插小張普通票，大張特別車輛券留身上查驗。',
+          '5489 取票備妥：付款實體信用卡、預訂編號、4位認證碼。'
+        ],
+        hotel: { name: '水明館', note: '入住泡湯、晚餐依方案安排', mapQuery: '下呂温泉 水明館' }
+      },
+      {
+        day: 2, date: '12/14', weekday: '一',
+        title: '下呂 → 高山',
+        shortSpots: '宮川朝市、高山陣屋、三町老街',
+        moveTime: 'JR 直達約 1h10m，市內步行',
+        booked: [],
+        stops: [
+          { name: 'JR 下呂站 → JR 高山站', note: '高山本線直達 07:34→08:44 或 07:51→08:58（¥990/人）', mapQuery: '高山駅' },
+          { name: '宮川朝市', note: '冬季 8:00–12:00，寄放行李後優先逛', mapQuery: '宮川朝市 高山' },
+          { name: '高山陣屋', note: '朝市後參觀歷史代官所', mapQuery: '高山陣屋' },
+          { name: '高山三町古街', note: '老街散步、晚餐享用飛驒牛', mapQuery: 'さんまち通り 高山' }
+        ],
+        tips: [
+          '提早退房，視抵達車站時間擇一班直達普通列車。',
+          '抵達高山先到飯店寄放行李，直奔 12:00 收攤的宮川朝市。'
+        ],
+        hotel: { name: 'hotel around TAKAYAMA', note: 'Ascend Hotel Collection', mapQuery: 'hotel around TAKAYAMA' }
+      },
+      {
+        day: 3, date: '12/15', weekday: '二',
+        title: '高山 → 白川鄉 → 富山',
+        shortSpots: '白川鄉荻町合掌聚落',
+        moveTime: '巴士合計 2h10m（白川鄉停留 6h）',
+        booked: [
+          { time: '07:20 → 08:10', name: '高速巴士 Dolphin Traffic', detail: '高山濃飛巴士中心 → 白川鄉｜01車 2A/2B', badge: '電子票' },
+          { time: '14:10 → 15:30', name: '高速巴士 富山地方鐵道', detail: '白川鄉（荻町）→ 富山站前｜01車 1C/1D', badge: '電子票' }
+        ],
+        stops: [
+          { name: '高山濃飛巴士中心', note: '提早退房，07:20 準時上車', mapQuery: '高山濃飛バスセンター' },
+          { name: '白川鄉（荻町）合掌聚落', note: '08:10 抵達先寄放行李，散步、午餐與休息', mapQuery: '白川郷 荻町合掌造り集落' },
+          { name: '富山站前', note: '15:30 下車後步行前往飯店', mapQuery: '富山駅前' }
+        ],
+        tips: [
+          '事先備妥兩段巴士電子票，確認白川鄉寄物處尺寸與容量。',
+          '以 14:10 班次倒推午餐與取行李時間；冬季留意積雪延誤。'
+        ],
+        hotel: { name: 'Hotel JAL City Toyama', note: '富山站旁，當晚保留彈性', mapQuery: 'Hotel JAL City Toyama' }
+      },
+      {
+        day: 4, date: '12/16', weekday: '三',
+        title: '富山 → 雨晴海岸 → 金澤',
+        shortSpots: '雨晴海岸、高岡轉乘、金澤領票',
+        moveTime: '含轉乘約 2–3h（觀光另計）',
+        booked: [],
+        stops: [
+          { name: '高岡站', note: '愛之風富山鐵道約 20 分抵達，先寄放行李', mapQuery: '高岡駅' },
+          { name: '雨晴海岸（雨晴站）', note: 'JR 氷見線往返（單程 20–25 分），遠眺立山連峰', mapQuery: '雨晴海岸' },
+          { name: '新高岡站', note: '回高岡取行李，搭 JR 城端線（3–5 分）轉北陸新幹線', mapQuery: '新高岡駅' },
+          { name: 'JR 金澤站', note: '新幹線約 15 分抵達，順便領取 12/17 兩筆 JR 紙票', mapQuery: '金沢駅' }
+        ],
+        tips: [
+          '在金澤站領票時，核對兩筆座位並詢問敦賀轉乘閘門與米原→彥根乘車券。',
+          '雨晴海岸能否見立山連峰視天氣而定，注意氷見線班距。'
+        ],
+        hotel: { name: 'ANA Crowne Plaza Kanazawa', note: '金澤站兼六園口旁', mapQuery: 'ANA Crowne Plaza Kanazawa' }
+      },
+      {
+        day: 5, date: '12/17', weekday: '四',
+        title: '金澤 → 敦賀 → 米原 → 彥根',
+        shortSpots: '近江町市場、尾山神社、金澤城、兼六園',
+        moveTime: '列車全程約 1h58m（含轉乘）',
+        booked: [
+          { time: '15:54 → 16:35', name: '北陸新幹線 つるぎ 31 號', detail: '金澤 → 敦賀｜4車 2D/2E', badge: '5489紙票' },
+          { time: '17:10 → 17:43', name: 'JR 特急 しらさぎ 60 號', detail: '敦賀 → 米原｜5車 16A/16B', badge: '5489紙票' }
+        ],
+        stops: [
+          { name: '近江町市場', note: '金澤半日遊（約 3.5h）起點', mapQuery: '近江町市場 金沢' },
+          { name: '尾山神社', note: '和洋折衷神門', mapQuery: '尾山神社 金沢' },
+          { name: '金澤城公園', note: '步行銜接至兼六園', mapQuery: '金沢城公園' },
+          { name: '兼六園', note: '日本三大名園，午餐後回飯店取行李', mapQuery: '兼六園' },
+          { name: '敦賀站 / 米原站轉乘', note: '敦賀轉乘 35 分；米原轉琵琶湖線往彥根（車資另計）', mapQuery: '敦賀駅' }
+        ],
+        tips: [
+          '米原 17:47 新快速僅 4 分鐘轉乘，帶 29 吋行李偏緊，可改搭下一班停靠彥根列車。',
+          'Comfort Hotel Hikone 位於彥根站東口，步行約 1 分鐘。'
+        ],
+        hotel: { name: 'Comfort Hotel Hikone', note: '彥根站東口步 1 分（連住2晚）', mapQuery: 'Comfort Hotel Hikone' }
+      },
+      {
+        day: 6, date: '12/18', weekday: '五',
+        title: '彥根市區慢遊',
+        shortSpots: '彥根城、玄宮園、夢京橋城堡道路',
+        moveTime: '無跨城移動，站至城區步行約 15–20 分',
+        booked: [],
+        stops: [
+          { name: '彥根城', note: '國寶天守閣，早餐後輕裝出發', mapQuery: '彦根城' },
+          { name: '玄宮園', note: '彥根城旁池泉回遊式庭園', mapQuery: '玄宮園 彦根' },
+          { name: '夢京橋城堡道路', note: '午餐後江戶風情老街散步', mapQuery: '夢京橋キャッスルロード' }
+        ],
+        tips: [
+          '連住無須退房，行李留在房間輕裝觀光。',
+          '冬季雨雪時留意城內階梯與路面濕滑。'
+        ],
+        hotel: { name: 'Comfort Hotel Hikone', note: '續住第 2 晚', mapQuery: 'Comfort Hotel Hikone' }
+      },
+      {
+        day: 7, date: '12/19', weekday: '六',
+        title: '彥根 → 米原 → 名古屋 → 犬山',
+        shortSpots: '犬山城、有樂苑、犬山城下町',
+        moveTime: '新幹線 28 分 + 名鐵 30–40 分',
+        booked: [
+          { time: '07:57 → 08:25', name: '東海道新幹線 ひかり 638 號', detail: '米原 → 名古屋｜13車 18D/18E', badge: 'smartEX QR' }
+        ],
+        stops: [
+          { name: 'JR 彥根站 → 米原站', note: '參考 07:15→07:20（留37分轉乘）或備選 07:36→07:41', mapQuery: '彦根駅' },
+          { name: '名鐵犬山遊園站', note: '名古屋步行轉名鐵犬山線，先至飯店寄物', mapQuery: '犬山遊園駅' },
+          { name: '國寶犬山城', note: '9:00–17:00（最晚入場 16:30）', mapQuery: '犬山城' },
+          { name: '日本庭園 有樂苑', note: '9:30–17:00（最晚入苑 16:30）', mapQuery: '日本庭園 有楽苑 犬山' },
+          { name: '犬山城下町', note: '用餐與古街散步', mapQuery: '犬山城下町' }
+        ],
+        tips: [
+          '米原轉乘：IC卡先掃 smartEX QR 再刷 IC 卡；紙票先投紙票再掃 QR。',
+          '29 吋行李三邊合計 >160cm 須確認 smartEX 特大行李席。'
+        ],
+        hotel: { name: '犬山有樂苑花園英迪格酒店', note: 'Hotel Indigo Inuyama Urakuen Garden', mapQuery: 'ホテルインディゴ犬山有楽苑' }
+      },
+      {
+        day: 8, date: '12/20', weekday: '日',
+        title: '犬山 → 名古屋',
+        shortSpots: '享受飯店、中午回名古屋（下午待安排）',
+        moveTime: '飯店間移動約 45–75 分',
+        booked: [],
+        stops: [
+          { name: '犬山遊園站 / 犬山站', note: '享用早餐與飯店設施後退房，中午搭名鐵往名古屋', mapQuery: '犬山遊園駅' },
+          { name: '名鐵名古屋站', note: '轉市內交通至飯店寄物/入住', mapQuery: '名鉄名古屋駅' },
+          { name: '名古屋市區（下午待安排）', note: '可安排榮商圈逛街或美食', mapQuery: '栄 名古屋' }
+        ],
+        tips: [
+          '未到入住時間時先至飯店櫃檯寄放行李。'
+        ],
+        hotel: { name: 'The Royal Park Hotel Iconic Nagoya', note: '榮區連住 3 晚', mapQuery: 'The Royal Park Hotel Iconic Nagoya' }
+      },
+      {
+        day: 9, date: '12/21', weekday: '一',
+        title: '名古屋市區自由行',
+        shortSpots: '名古屋市區（待安排）',
+        moveTime: '市內地下鐵 / 步行',
+        booked: [],
+        stops: [
+          { name: '名古屋市區自由行程', note: '地點待安排（如大須商店街、熱田神宮、名古屋城等）', mapQuery: '名古屋市' }
+        ],
+        tips: [
+          '連住名古屋，步調輕鬆彈性。'
+        ],
+        hotel: { name: 'The Royal Park Hotel Iconic Nagoya', note: '續住第 2 晚', mapQuery: 'The Royal Park Hotel Iconic Nagoya' }
+      },
+      {
+        day: 10, date: '12/22', weekday: '二',
+        title: '名古屋港水族館',
+        shortSpots: '名古屋港水族館、下午市區',
+        moveTime: '地下鐵單程含轉乘約 40–60 分',
+        booked: [],
+        stops: [
+          { name: '地下鐵 栄站 → 金山站 → 名古屋港站', note: '名城線至金山轉名港線，3 號出口步行約 5 分鐘', mapQuery: '名古屋港駅' },
+          { name: '名古屋港水族館', note: '冬季 9:30–17:00（最晚 16:00），預留 3–4h 含午餐', mapQuery: '名古屋港水族館' },
+          { name: '名古屋市區（下午待安排）', note: '原路線返回市區', mapQuery: '栄 名古屋' }
+        ],
+        tips: [
+          '出發前確認當日表演時刻與門票購買方式。'
+        ],
+        hotel: { name: 'The Royal Park Hotel Iconic Nagoya', note: '續住第 3 晚', mapQuery: 'The Royal Park Hotel Iconic Nagoya' }
+      },
+      {
+        day: 11, date: '12/23', weekday: '三',
+        title: '名古屋 → 中部機場 → 返台',
+        shortSpots: '白天市區、傍晚赴機場搭機',
+        moveTime: '飯店至機場預留 60–90 分',
+        booked: [
+          { time: '22:50 → 01:30+1', name: '樂桃 MM723', detail: '中部機場 T1 → 桃園 T1（12/24 抵達）', badge: '航班' }
+        ],
+        stops: [
+          { name: '名古屋市區（白天待安排）', note: '退房後寄放行李，最後採買與用餐', mapQuery: '名古屋駅' },
+          { name: '名鐵名古屋站', note: '傍晚回飯店取行李，搭名鐵往中部機場（約 30–40 分）', mapQuery: '名鉄名古屋駅' },
+          { name: '中部國際機場 第1航廈', note: '建議 19:30–20:00 抵達辦理報到', mapQuery: '中部国際空港 第1ターミナル' }
+        ],
+        tips: [
+          '預留取行李與市內轉乘時間，實際報到截止以樂桃規定為準。'
+        ],
+        hotel: null
+      }
+    ];
+
+    // =========================================================================
+    // 3. 已訂 6 段車票資料
+    // =========================================================================
+    const BOOKED_TICKETS = [
+      { date: '12/13 (日)', route: '名古屋 09:39 → 下呂 11:29', train: 'JR 特急 ひだ 5 號', seat: '6 號車 17C / 17D', price: '¥9,400', tag: '5489紙票', tagColor: 'bg-indigoJP/10 text-indigoJP' },
+      { date: '12/15 (二)', route: '高山濃飛 07:20 → 白川鄉 08:10', train: '高速巴士 Dolphin Traffic', seat: '01 號車 2A / 2B', price: '¥5,800', tag: '電子票', tagColor: 'bg-busOrange/15 text-busOrange' },
+      { date: '12/15 (二)', route: '白川鄉 14:10 → 富山站前 15:30', train: '高速巴士 富山地方鐵道', seat: '01 號車 1C / 1D', price: '¥4,800', tag: '電子票', tagColor: 'bg-busOrange/15 text-busOrange' },
+      { date: '12/17 (四)', route: '金澤 15:54 → 敦賀 16:35', train: '北陸新幹線 つるぎ 31 號', seat: '4 號車 2D / 2E', price: '¥10,560', tag: '5489紙票', tagColor: 'bg-shinkansen/15 text-shinkansen' },
+      { date: '12/17 (四)', route: '敦賀 17:10 → 米原 17:43', train: 'JR 特急 しらさぎ 60 號', seat: '5 號車 16A / 16B', price: '¥3,900', tag: '5489紙票', tagColor: 'bg-indigoJP/10 text-indigoJP' },
+      { date: '12/19 (六)', route: '米原 07:57 → 名古屋 08:25', train: '東海道新幹線 ひかり 638 號', seat: '13 號車 18D / 18E', price: '¥6,860', tag: 'smartEX QR', tagColor: 'bg-shinkansen/15 text-shinkansen' }
+    ];
+
+    // =========================================================================
+    // 4. 實用搭乘錦囊
+    // =========================================================================
+    const TIPS = [
+      {
+        title: 'μ-SKY 進閘口訣（12/13 機場→名古屋）',
+        content: '現場購買「小張普通車票」＋「大張特別車輛券」。進/出閘門只插小張普通車票；大張特別車輛券留在身上對號入座與查驗，兩張均保留至下車出站。'
+      },
+      {
+        title: 'JR 西日本 5489 取票三寶（12/13、12/16）',
+        content: '備妥：① 付款實體信用卡 ② 預訂編號 ③ 4位認證碼。12/13 在 JR 名古屋站領下呂票；12/16 抵金澤站順便一起領金澤→敦賀、敦賀→米原兩筆票。'
+      },
+      {
+        title: 'smartEX 米原轉乘 & 29吋行李規則（12/19）',
+        content: '進米原新幹線轉乘閘門：IC卡先掃 QR 再刷 IC 卡；在來線紙票先投紙票再掃 QR。29 吋行李三邊合計 >160cm 且 ≤250cm 須確認特大行李席。'
+      }
+    ];
+
+    // =========================================================================
+    // 5. 日文站名大字卡
+    // =========================================================================
+    const STATIONS = [
+      { zh: '名古屋站', jp: '名古屋', kana: 'なごや', note: 'JR / 新幹線 / 名鐵轉乘' },
+      { zh: '下呂站', jp: '下呂', kana: 'げろ', note: '12/13 抵達、12/14 出發' },
+      { zh: '高山站', jp: '高山', kana: 'たかやま', note: '12/14 抵達' },
+      { zh: '高山濃飛巴士中心', jp: '高山濃飛バスセンター', kana: 'たかやまのうひばすせんたー', note: '12/15 07:20 往白川鄉上車' },
+      { zh: '白川鄉（荻町）', jp: '白川郷（荻町）', kana: 'しらかわごう（おぎまち）', note: '12/15 巴士上下車站' },
+      { zh: '富山站前', jp: '富山駅前', kana: 'とやまえきまえ', note: '12/15 巴士下車、12/16 搭愛之風' },
+      { zh: '高岡站', jp: '高岡', kana: 'たかおか', note: '12/16 寄物、轉氷見線/城端線' },
+      { zh: '雨晴站', jp: '雨晴', kana: 'あまはらし', note: '12/16 雨晴海岸上下車' },
+      { zh: '新高岡站', jp: '新高岡', kana: 'しんたかおか', note: '12/16 轉北陸新幹線' },
+      { zh: '金澤站', jp: '金沢', kana: 'かなざわ', note: '12/16 抵達領票、12/17 出發' },
+      { zh: '敦賀站', jp: '敦賀', kana: 'つるが', note: '12/17 轉乘白鷺號（35分）' },
+      { zh: '米原站', jp: '米原', kana: 'まいばら', note: '12/17 轉彥根、12/19 搭新幹線' },
+      { zh: '彥根站', jp: '彦根', kana: 'ひこね', note: '12/17–19 住宿（東口步1分）' },
+      { zh: '犬山遊園站', jp: '犬山遊園', kana: 'いぬやまゆうえん', note: '12/19–20 名鐵犬山線' }
+    ];
+
+    // =========================================================================
+    // 6. 住宿飯店清單
+    // =========================================================================
+    const HOTELS = [
+      { city: '下呂', dates: '12/13 – 12/14', nights: '1晚', name: '水明館', mapQuery: '下呂温泉 水明館' },
+      { city: '高山', dates: '12/14 – 12/15', nights: '1晚', name: 'hotel around TAKAYAMA', mapQuery: 'hotel around TAKAYAMA' },
+      { city: '富山', dates: '12/15 – 12/16', nights: '1晚', name: 'Hotel JAL City Toyama', mapQuery: 'Hotel JAL City Toyama' },
+      { city: '金澤', dates: '12/16 – 12/17', nights: '1晚', name: 'ANA Crowne Plaza Kanazawa', mapQuery: 'ANA Crowne Plaza Kanazawa' },
+      { city: '彥根', dates: '12/17 – 12/19', nights: '2晚', name: 'Comfort Hotel Hikone', mapQuery: 'Comfort Hotel Hikone' },
+      { city: '犬山', dates: '12/19 – 12/20', nights: '1晚', name: '犬山有樂苑花園英迪格酒店', mapQuery: 'ホテルインディゴ犬山有楽苑' },
+      { city: '名古屋', dates: '12/20 – 12/23', nights: '3晚', name: 'The Royal Park Hotel Iconic Nagoya', mapQuery: 'The Royal Park Hotel Iconic Nagoya' }
+    ];
+
+    // =========================================================================
+    // 7. 行前與旅途待辦清單 (自動存於 localStorage)
+    // =========================================================================
+    const DEFAULT_TODOS = [
+      { id: 't1', text: '領取 3 筆 JR 西日本 5489 紙本票（帶實體信用卡/編號/4位碼）' },
+      { id: 't2', text: '備妥 12/15 兩段巴士電子票 & 12/19 smartEX QR 車票' },
+      { id: 't3', text: '量測兩件 29 吋行李箱三邊總長（>160cm 確認新幹線特大行李席）' },
+      { id: 't4', text: '確認白川鄉（荻町）與高岡站寄物處營業時間與尺寸' },
+      { id: 't5', text: '確認下呂、高山、金澤、犬山飯店入住前/退房後寄放服務' },
+      { id: 't6', text: '安排名古屋彈性時段（12/20下午、12/21、12/22下午、12/23白天）' },
+      { id: 't7', text: '確認 12/22 名古屋港水族館門票與當日表演時刻' },
+      { id: 't8', text: '出發前再次確認犬山城與有樂苑臨時休園公告' }
+    ];
+
+    // =========================================================================
+    // 狀態管理
+    // =========================================================================
+    let currentTab = 'map';
+    let selectedNodeId = 'nagoya';
+    let currentDayIndex = 0;
+
+    // =========================================================================
+    // 渲染：SVG 地圖節點與地點速覽卡
+    // =========================================================================
+    function renderMapNodes() {
+      const container = document.getElementById('svg-nodes');
+      container.innerHTML = '';
+
+      MAP_NODES.forEach(node => {
+        const isSelected = node.id === selectedNodeId;
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer');
+        g.addEventListener('click', () => {
+          selectedNodeId = node.id;
+          renderMapNodes();
+          renderMapPreview();
+        });
+
+        // 選中脈動光環
+        if (isSelected) {
+          const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pulse.setAttribute('cx', node.x);
+          pulse.setAttribute('cy', node.y);
+          pulse.setAttribute('r', '7');
+          pulse.setAttribute('fill', node.type === 'spot' ? '#C83E37' : '#23406B');
+          pulse.setAttribute('class', 'pulse-ring');
+          g.appendChild(pulse);
+        }
+
+        // 節點圖示（景點為菱形，車站為圓形）
+        if (node.type === 'spot') {
+          const diamond = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          diamond.setAttribute('x', node.x - 4.5);
+          diamond.setAttribute('y', node.y - 4.5);
+          diamond.setAttribute('width', '9');
+          diamond.setAttribute('height', '9');
+          diamond.setAttribute('transform', `rotate(45 ${node.x} ${node.y})`);
+          diamond.setAttribute('fill', '#C83E37');
+          diamond.setAttribute('stroke', '#FFFFFF');
+          diamond.setAttribute('stroke-width', isSelected ? '2' : '1.2');
+          g.appendChild(diamond);
+        } else {
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', node.x);
+          circle.setAttribute('cy', node.y);
+          circle.setAttribute('r', isSelected ? '5.5' : '4.2');
+          circle.setAttribute('fill', isSelected ? '#23406B' : '#FFFFFF');
+          circle.setAttribute('stroke', '#23406B');
+          circle.setAttribute('stroke-width', '2');
+          g.appendChild(circle);
+        }
+
+        // 地點文字標籤
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', node.lx);
+        text.setAttribute('y', node.ly);
+        text.setAttribute('text-anchor', node.anchor);
+        text.setAttribute('font-size', isSelected ? '11.5' : '10.2');
+        text.setAttribute('font-weight', isSelected ? '700' : '600');
+        text.setAttribute('fill', node.type === 'spot' ? '#C83E37' : (isSelected ? '#23406B' : '#1F2937'));
+        text.setAttribute('paint-order', 'stroke');
+        text.setAttribute('stroke', '#F4F3EE');
+        text.setAttribute('stroke-width', '3');
+        text.textContent = node.name;
+        g.appendChild(text);
+
+        // 擴大觸控熱區 (半徑 16px 透明圓)
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hit.setAttribute('cx', node.x);
+        hit.setAttribute('cy', node.y);
+        hit.setAttribute('r', '16');
+        hit.setAttribute('fill', 'transparent');
+        g.appendChild(hit);
+
+        container.appendChild(g);
+      });
+    }
+
+    function renderMapPreview() {
+      const node = MAP_NODES.find(n => n.id === selectedNodeId) || MAP_NODES[0];
+      const card = document.getElementById('map-preview-card');
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-indigoJP">${node.name}</h3>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-paper border border-cardBorder text-muted">${node.dates}</span>
+            </div>
+            <p class="text-xs text-muted mt-1.5 leading-relaxed">${node.summary}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 mt-3.5">
+          <button onclick="jumpToDay(${node.dayIndex})" class="flex-1 py-2.5 px-3 rounded-xl bg-indigoJP text-white text-xs font-semibold active:scale-[0.98] transition">
+            查看當日行程
+          </button>
+          <a href="${gmapUrl(node.mapQuery)}" target="_blank" rel="noopener" class="py-2.5 px-3.5 rounded-xl bg-paper border border-cardBorder text-indigoJP text-xs font-semibold flex items-center gap-1 active:scale-[0.98] transition">
+            <span>Google 地圖</span>
+            <span>↗</span>
+          </a>
+        </div>
+      `;
+    }
+
+    // 渲染：首頁日期與景點速查表
+    function renderQuickDayList() {
+      const list = document.getElementById('quick-day-list');
+      list.innerHTML = DAYS.map((d, idx) => `
+        <button onclick="jumpToDay(${idx})" class="w-full text-left px-4 py-3 flex items-center justify-between gap-3 active:bg-paper transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-indigoJP w-14 shrink-0">${d.date} (${d.weekday})</span>
+              <span class="text-xs font-semibold text-ink truncate">${d.title}</span>
+            </div>
+            <p class="text-[11px] text-muted mt-0.5 pl-16 truncate">${d.shortSpots}</p>
+          </div>
+          <span class="text-muted text-xs shrink-0">›</span>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 渲染：行程分頁 (D1~D11)
+    // =========================================================================
+    function renderDayPills() {
+      const container = document.getElementById('day-pills');
+      container.innerHTML = DAYS.map((d, idx) => {
+        const active = idx === currentDayIndex;
+        return `
+          <button onclick="selectDay(${idx})" id="pill-day-${idx}"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+              active
+                ? 'bg-indigoJP text-white border-indigoJP shadow-sm'
+                : 'bg-white text-muted border-cardBorder'
+            }">
+            ${d.date} ${d.weekday}
+          </button>
+        `;
+      }).join('');
+
+      // 自動捲動讓選中的日期置中
+      const activePill = document.getElementById(`pill-day-${currentDayIndex}`);
+      if (activePill) {
+        activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function renderDayDetail() {
+      const d = DAYS[currentDayIndex];
+      const container = document.getElementById('day-detail-container');
+
+      const bookedHtml = d.booked.length ? `
+        <div class="space-y-2">
+          ${d.booked.map(b => `
+            <div class="rounded-xl bg-indigoJP/[0.04] border border-indigoJP/20 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-indigoJP">${b.time}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigoJP text-white">${b.badge}</span>
+              </div>
+              <div class="text-sm font-bold text-ink mt-1">${b.name}</div>
+              <div class="text-xs text-muted mt-0.5">${b.detail}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const stopsHtml = d.stops.map((s, i) => `
+        <div class="flex items-start justify-between gap-2.5 py-2.5 ${i !== 0 ? 'border-t border-cardBorder/70' : ''}">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="w-5 h-5 rounded-full bg-paper border border-indigoJP/30 text-indigoJP text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-ink leading-snug">${s.name}</div>
+              <div class="text-xs text-muted mt-0.5 leading-relaxed">${s.note}</div>
+            </div>
+          </div>
+          <a href="${gmapUrl(s.mapQuery)}" target="_blank" rel="noopener"
+            class="shrink-0 px-2.5 py-1.5 rounded-full bg-paper border border-cardBorder text-[11px] font-semibold text-indigoJP active:scale-95 transition">
+            地圖 ↗
+          </a>
+        </div>
+      `).join('');
+
+      const tipsHtml = d.tips.length ? `
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4">
+          <h3 class="text-xs font-bold text-busOrange mb-2">當日重點提醒</h3>
+          <ul class="space-y-1.5 text-xs text-ink leading-relaxed list-disc pl-4">
+            ${d.tips.map(t => `<li>${t}</li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
+
+      const hotelHtml = d.hotel ? `
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold text-shinkansen">今晚住宿</span>
+            <div class="text-sm font-bold text-indigoJP truncate mt-0.5">${d.hotel.name}</div>
+            <div class="text-xs text-muted truncate">${d.hotel.note}</div>
+          </div>
+          <a href="${gmapUrl(d.hotel.mapQuery)}" target="_blank" rel="noopener"
+            class="shrink-0 px-3 py-2 rounded-xl bg-indigoJP text-white text-xs font-semibold active:scale-95 transition">
+            導航 ↗
+          </a>
+        </div>
+      ` : `
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 text-center">
+          <span class="text-xs font-semibold text-indigoJP">機上返台｜12/24 (四) 01:30 抵達桃園機場 T1</span>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <!-- 當日標頭卡 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 space-y-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-shinkansen">DAY ${d.day}｜${d.date} (${d.weekday})</span>
+              <span class="text-[11px] text-muted">${d.moveTime}</span>
+            </div>
+            <h2 class="text-base font-bold text-indigoJP mt-1">${d.title}</h2>
+          </div>
+          ${bookedHtml}
+        </div>
+
+        <!-- 景點與動線清單 -->
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card px-4 py-2">
+          ${stopsHtml}
+        </div>
+
+        ${tipsHtml}
+        ${hotelHtml}
+      `;
+
+      document.getElementById('btn-prev-day').disabled = currentDayIndex === 0;
+      document.getElementById('btn-next-day').disabled = currentDayIndex === DAYS.length - 1;
+    }
+
+    function selectDay(idx) {
+      currentDayIndex = idx;
+      renderDayPills();
+      renderDayDetail();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToDay(idx) {
+      currentDayIndex = idx;
+      switchTab('itinerary');
+      renderDayPills();
+      renderDayDetail();
+    }
+
+    // =========================================================================
+    // 渲染：票券分頁
+    // =========================================================================
+    function renderTicketsTab() {
+      // 6 段車票
+      const list = document.getElementById('booked-tickets-list');
+      list.innerHTML = BOOKED_TICKETS.map(t => `
+        <div class="rounded-xl bg-paper p-3 border border-cardBorder/80 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigoJP">${t.date}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${t.tagColor}">${t.tag}</span>
+          </div>
+          <div class="text-sm font-bold text-ink">${t.route}</div>
+          <div class="text-xs text-muted">${t.train}｜${t.seat}</div>
+          <div class="text-right text-xs font-semibold text-indigoJP">${t.price} <span class="text-[10px] text-muted font-normal">(2人)</span></div>
+        </div>
+      `).join('');
+
+      // 搭乘錦囊摺疊
+      const acc = document.getElementById('tips-accordion');
+      acc.innerHTML = TIPS.map((tip, i) => `
+        <div>
+          <button onclick="toggleTip(${i})" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 active:bg-paper">
+            <span class="text-xs font-semibold text-ink">${tip.title}</span>
+            <span id="tip-icon-${i}" class="text-muted text-sm transition-transform">＋</span>
+          </button>
+          <div id="tip-body-${i}" class="hidden px-4 pb-3.5 text-xs text-muted leading-relaxed">
+            ${tip.content}
+          </div>
+        </div>
+      `).join('');
+
+      // 日文站名大字卡
+      const grid = document.getElementById('station-grid');
+      grid.innerHTML = STATIONS.map((s, i) => `
+        <button onclick="openStationModal(${i})" class="text-left p-3 rounded-xl bg-paper border border-cardBorder/80 active:scale-[0.98] transition">
+          <div class="text-[11px] text-muted">${s.zh}</div>
+          <div class="text-sm font-bold text-indigoJP mt-0.5 truncate">${s.jp}</div>
+          <div class="text-[10px] text-shinkansen truncate">${s.kana}</div>
+        </button>
+      `).join('');
+    }
+
+    function toggleTip(idx) {
+      const body = document.getElementById(`tip-body-${idx}`);
+      const icon = document.getElementById(`tip-icon-${idx}`);
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      icon.textContent = isHidden ? '－' : '＋';
+    }
+
+    function openStationModal(idx) {
+      const s = STATIONS[idx];
+      document.getElementById('modal-st-zh').textContent = s.zh;
+      document.getElementById('modal-st-jp').textContent = s.jp;
+      document.getElementById('modal-st-kana').textContent = s.kana;
+      document.getElementById('modal-st-note').textContent = s.note;
+      document.getElementById('station-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 渲染：住宿與待辦清單
+    // =========================================================================
+    function renderHotels() {
+      const list = document.getElementById('hotels-list');
+      list.innerHTML = HOTELS.map(h => `
+        <div class="rounded-xl bg-paper p-3 border border-cardBorder/80 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigoJP text-white">${h.city}</span>
+              <span class="text-xs font-medium text-muted">${h.dates}（${h.nights}）</span>
+            </div>
+            <div class="text-sm font-bold text-ink mt-1 truncate">${h.name}</div>
+          </div>
+          <a href="${gmapUrl(h.mapQuery)}" target="_blank" rel="noopener"
+            class="shrink-0 px-3 py-2 rounded-xl bg-white border border-cardBorder text-xs font-semibold text-indigoJP active:scale-95 transition">
+            導航 ↗
+          </a>
+        </div>
+      `).join('');
+    }
+
+    const TODO_STORAGE_KEY = 'nagoya_hokuriku_2026_todos';
+
+    function getTodoState() {
+      try {
+        return JSON.parse(localStorage.getItem(TODO_STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTodoState(state) {
+      try {
+        localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 忽略無痕模式儲存限制
+      }
+    }
+
+    function renderTodos() {
+      const state = getTodoState();
+      const list = document.getElementById('todo-list');
+      let doneCount = 0;
+
+      list.innerHTML = DEFAULT_TODOS.map(item => {
+        const checked = !!state[item.id];
+        if (checked) doneCount++;
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ${
+            checked ? 'bg-paper/60 border-cardBorder/60' : 'bg-paper border-cardBorder'
+          }">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTodo('${item.id}')"
+              class="mt-0.5 w-4 h-4 rounded accent-[#23406B] shrink-0" />
+            <span class="text-xs leading-relaxed ${checked ? 'line-through text-muted' : 'text-ink font-medium'}">
+              ${item.text}
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('todo-progress').textContent = `已完成 ${doneCount} / ${DEFAULT_TODOS.length}`;
+    }
+
+    function toggleTodo(id) {
+      const state = getTodoState();
+      state[id] = !state[id];
+      saveTodoState(state);
+      renderTodos();
+    }
+
+    // =========================================================================
+    // 分頁切換與觸控手勢
+    // =========================================================================
+    const TAB_TITLES = {
+      map: '環狀路線',
+      itinerary: '每日行程',
+      tickets: '票券速查',
+      stay: '住宿待辦'
+    };
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-indigoJP', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-muted', !active);
+      });
+
+      document.getElementById('header-badge').textContent = TAB_TITLES[tabName];
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // 行程卡片左右滑動切換天數
+    let touchStartX = 0;
+    const dayDetailEl = document.getElementById('day-detail-container');
+    dayDetailEl.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    dayDetailEl.addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 65) {
+        if (diff < 0 && currentDayIndex < DAYS.length - 1) selectDay(currentDayIndex + 1);
+        if (diff > 0 && currentDayIndex > 0) selectDay(currentDayIndex - 1);
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 初始化事件與畫面
+    // =========================================================================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-prev-day').addEventListener('click', () => {
+      if (currentDayIndex > 0) selectDay(currentDayIndex - 1);
+    });
+    document.getElementById('btn-next-day').addEventListener('click', () => {
+      if (currentDayIndex < DAYS.length - 1) selectDay(currentDayIndex + 1);
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('station-modal').classList.add('hidden');
+    });
+    document.getElementById('station-modal').addEventListener('click', e => {
+      if (e.target.id === 'station-modal') {
+        document.getElementById('station-modal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-reset-todo').addEventListener('click', () => {
+      saveTodoState({});
+      renderTodos();
+    });
+
+    // 啟動渲染
+    renderMapNodes();
+    renderMapPreview();
+    renderQuickDayList();
+    renderDayPills();
+    renderDayDetail();
+    renderTicketsTab();
+    renderHotels();
+    renderTodos();
+  </script>
+</body>
+</html>

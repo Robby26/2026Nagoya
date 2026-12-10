@@ -340,11 +340,33 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB 5: 旅程天氣 -->
+      <section id="tab-weather" class="tab-panel hidden space-y-3 animate-fade" aria-labelledby="weather-heading">
+        <div class="bg-white rounded-[16px] border border-cardBorder shadow-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <h2 id="weather-heading" class="text-sm font-bold text-indigoJP">旅程天氣預報</h2>
+            <button id="btn-refresh-weather" type="button" class="min-h-11 shrink-0 rounded-lg bg-indigoJP px-3 text-xs font-semibold text-white disabled:opacity-60">
+              更新預報
+            </button>
+          </div>
+          <label for="weather-day" class="block text-xs font-medium text-muted">行程日期（日本時間）</label>
+          <select id="weather-day" class="w-full min-h-11 rounded-lg border border-cardBorder bg-paper px-2.5 py-2 text-sm font-semibold text-indigoJP"></select>
+          <p id="weather-route" class="text-xs text-muted"></p>
+          <p id="weather-status" class="text-xs leading-relaxed text-muted" role="status"></p>
+        </div>
+
+        <ul id="weather-list" class="space-y-2.5" aria-label="各地點天氣預報"></ul>
+        <p class="px-1 text-[11px] text-muted">
+          預報資料 <a class="font-semibold text-indigoJP underline" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+          · <a class="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+        </p>
+      </section>
     </main>
 
-    <!-- ==================== 底部 4 大分頁導覽列 ==================== -->
+    <!-- ==================== 底部分頁導覽列 ==================== -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-md bg-white/95 backdrop-blur-md border-t border-cardBorder shadow-nav pb-safe">
-      <div class="grid grid-cols-4 h-14">
+      <div class="grid grid-cols-5 h-14">
         <button data-tab="map" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-indigoJP font-semibold">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
@@ -371,6 +393,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
           </svg>
           <span class="text-[11px]">住宿</span>
+        </button>
+
+        <button type="button" data-tab="weather" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-muted" aria-controls="tab-weather">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m7.07.93-1.42 1.42M22 10h-2M6.35 6.35 4.93 4.93M15.99 10.35A4 4 0 0 0 8.13 9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 20a4 4 0 1 1 .84-7.91 5 5 0 0 1 9.44 1.32A3.5 3.5 0 1 1 18.5 20H6Z" />
+          </svg>
+          <span class="text-[11px]">天氣</span>
         </button>
       </div>
     </nav>
@@ -423,10 +453,12 @@
     // =========================================================================
     // 2. 11 天每日詳細行程資料
     // =========================================================================
+    const TRIP_YEAR = 2026;
     const DAYS = [
       {
         day: 1, date: '12/13', weekday: '日',
         title: '中部機場 → 名古屋 → 下呂',
+        weatherPlaces: ['centrair', 'nagoya', 'gero'],
         shortSpots: '下呂溫泉街、足湯、水明館',
         moveTime: '乘車約 2h20m–2h30m（不含入境取票）',
         booked: [
@@ -448,6 +480,7 @@
       {
         day: 2, date: '12/14', weekday: '一',
         title: '下呂 → 高山',
+        weatherPlaces: ['gero', 'takayama'],
         shortSpots: '宮川朝市、高山陣屋、三町老街',
         moveTime: 'JR 直達約 1h10m，市內步行',
         booked: [],
@@ -466,6 +499,7 @@
       {
         day: 3, date: '12/15', weekday: '二',
         title: '高山 → 白川鄉 → 富山',
+        weatherPlaces: ['takayama', 'shirakawa', 'toyama'],
         shortSpots: '白川鄉荻町合掌聚落',
         moveTime: '巴士合計 2h10m（白川鄉停留 6h）',
         booked: [
@@ -486,6 +520,7 @@
       {
         day: 4, date: '12/16', weekday: '三',
         title: '富山 → 雨晴海岸 → 金澤',
+        weatherPlaces: ['toyama', 'takaoka', 'amaharashi', 'kanazawa'],
         shortSpots: '雨晴海岸、高岡轉乘、金澤領票',
         moveTime: '含轉乘約 2–3h（觀光另計）',
         booked: [],
@@ -504,6 +539,7 @@
       {
         day: 5, date: '12/17', weekday: '四',
         title: '金澤 → 敦賀 → 米原 → 彥根',
+        weatherPlaces: ['kanazawa', 'tsuruga', 'maibara', 'hikone'],
         shortSpots: '近江町市場、尾山神社、金澤城、兼六園',
         moveTime: '列車全程約 1h58m（含轉乘）',
         booked: [
@@ -526,6 +562,7 @@
       {
         day: 6, date: '12/18', weekday: '五',
         title: '彥根市區慢遊',
+        weatherPlaces: ['hikone'],
         shortSpots: '彥根城、玄宮園、夢京橋城堡道路',
         moveTime: '無跨城移動，站至城區步行約 15–20 分',
         booked: [],
@@ -543,6 +580,7 @@
       {
         day: 7, date: '12/19', weekday: '六',
         title: '彥根 → 米原 → 名古屋 → 犬山',
+        weatherPlaces: ['hikone', 'maibara', 'nagoya', 'inuyama'],
         shortSpots: '犬山城、有樂苑、犬山城下町',
         moveTime: '新幹線 28 分 + 名鐵 30–40 分',
         booked: [
@@ -564,6 +602,7 @@
       {
         day: 8, date: '12/20', weekday: '日',
         title: '犬山 → 名古屋',
+        weatherPlaces: ['inuyama', 'nagoya'],
         shortSpots: '享受飯店、中午回名古屋（下午待安排）',
         moveTime: '飯店間移動約 45–75 分',
         booked: [],
@@ -580,6 +619,7 @@
       {
         day: 9, date: '12/21', weekday: '一',
         title: '名古屋市區自由行',
+        weatherPlaces: ['nagoya'],
         shortSpots: '名古屋市區（待安排）',
         moveTime: '市內地下鐵 / 步行',
         booked: [],
@@ -594,6 +634,7 @@
       {
         day: 10, date: '12/22', weekday: '二',
         title: '名古屋港水族館',
+        weatherPlaces: ['aquarium', 'nagoya'],
         shortSpots: '名古屋港水族館、下午市區',
         moveTime: '地下鐵單程含轉乘約 40–60 分',
         booked: [],
@@ -610,6 +651,7 @@
       {
         day: 11, date: '12/23', weekday: '三',
         title: '名古屋 → 中部機場 → 返台',
+        weatherPlaces: ['nagoya', 'centrair'],
         shortSpots: '白天市區、傍晚赴機場搭機',
         moveTime: '飯店至機場預留 60–90 分',
         booked: [
@@ -959,6 +1001,146 @@
     }
 
     // =========================================================================
+    // 渲染：天氣分頁
+    // =========================================================================
+    const WEATHER_PLACES = {
+      centrair: { name: '中部國際機場', lat: 34.858, lon: 136.812, tenki: '5/26/5110/23216' },
+      nagoya: { name: '名古屋市區', lat: 35.169, lon: 136.900, tenki: '5/26/5110/23106' },
+      gero: { name: '下呂溫泉', lat: 35.808, lon: 137.242, tenki: '5/24/5220/21220' },
+      takayama: { name: '高山', lat: 36.143, lon: 137.253, tenki: '5/24/5220/21203' },
+      shirakawa: { name: '白川鄉（荻町）', lat: 36.257, lon: 136.906, tenki: '5/24/5220/21604' },
+      toyama: { name: '富山', lat: 36.701, lon: 137.213, tenki: '4/19/5510/16201' },
+      takaoka: { name: '高岡', lat: 36.741, lon: 137.016, tenki: '4/19/5520/16202' },
+      amaharashi: { name: '雨晴海岸', lat: 36.815, lon: 137.037, tenki: '4/19/5520/16202' },
+      kanazawa: { name: '金澤', lat: 36.564, lon: 136.658, tenki: '4/20/5610/17201' },
+      tsuruga: { name: '敦賀', lat: 35.645, lon: 136.076, tenki: '4/21/5720/18202' },
+      maibara: { name: '米原', lat: 35.314, lon: 136.290, tenki: '6/28/6020/25214' },
+      hikone: { name: '彥根', lat: 35.276, lon: 136.252, tenki: '6/28/6020/25202' },
+      inuyama: { name: '犬山', lat: 35.388, lon: 136.939, tenki: '5/26/5110/23215' },
+      aquarium: { name: '名古屋港水族館', lat: 35.090, lon: 136.878, tenki: '5/26/5110/23111' }
+    };
+    const WEATHER_CONDITIONS = {
+      0: '晴朗', 1: '大致晴朗', 2: '部分多雲', 3: '陰天', 45: '霧', 48: '霧凇',
+      51: '毛毛雨', 53: '毛毛雨', 55: '毛毛雨', 56: '凍毛毛雨', 57: '凍毛毛雨',
+      61: '小雨', 63: '中雨', 65: '大雨', 66: '凍雨', 67: '凍雨',
+      71: '小雪', 73: '中雪', 75: '大雪', 77: '雪粒', 80: '陣雨', 81: '陣雨', 82: '強陣雨',
+      85: '陣雪', 86: '強陣雪', 95: '雷雨', 96: '雷雨伴冰雹', 99: '雷雨伴冰雹'
+    };
+    const JAPAN_TIMEZONE = 'Asia/Tokyo';
+    const MAX_FORECAST_DAYS = 16;
+    const japanDate = new Intl.DateTimeFormat('sv-SE', { timeZone: JAPAN_TIMEZONE, dateStyle: 'short' });
+    const japanTime = new Intl.DateTimeFormat('zh-TW', {
+      timeZone: JAPAN_TIMEZONE, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    const weatherDates = DAYS.map(day => `${TRIP_YEAR}-${day.date.replace('/', '-')}`);
+    const weatherDaySelect = document.getElementById('weather-day');
+    const weatherRefreshButton = document.getElementById('btn-refresh-weather');
+    const weatherStatus = document.getElementById('weather-status');
+    let selectedWeatherDay = null;
+    let weatherRequest = null;
+
+    function weatherForDate(daily, date) {
+      const index = daily?.time?.indexOf(date) ?? -1;
+      if (index < 0) return null;
+
+      const code = daily.weather_code?.[index];
+      const high = daily.temperature_2m_max?.[index];
+      const low = daily.temperature_2m_min?.[index];
+      const precipitation = daily.precipitation_probability_max?.[index];
+      return [code, high, low, precipitation].some(Number.isFinite) ? { code, high, low, precipitation } : null;
+    }
+
+    function renderWeatherCards(places, forecasts = [], emptyText = '') {
+      document.getElementById('weather-list').innerHTML = places.map((place, index) => {
+        const forecast = forecasts[index];
+        const details = forecast ? `
+          <p class="text-sm font-medium text-ink">${WEATHER_CONDITIONS[forecast.code] ?? '天氣概況暫缺'}</p>
+          <dl class="grid grid-cols-3 gap-2 border-t border-cardBorder pt-2">
+            <div><dt class="text-[11px] text-muted">最高溫</dt><dd class="text-sm font-semibold text-spotRed">${Number.isFinite(forecast.high) ? `${forecast.high}°C` : '—'}</dd></div>
+            <div><dt class="text-[11px] text-muted">最低溫</dt><dd class="text-sm font-semibold text-indigoJP">${Number.isFinite(forecast.low) ? `${forecast.low}°C` : '—'}</dd></div>
+            <div><dt class="text-[11px] text-muted">最高降水機率</dt><dd class="text-sm font-semibold text-shinkansen">${Number.isFinite(forecast.precipitation) ? `${forecast.precipitation}%` : '—'}</dd></div>
+          </dl>` : emptyText && `<p class="text-xs text-muted">${emptyText}</p>`;
+
+        return `<li class="space-y-2 rounded-[16px] border border-cardBorder bg-white p-4 shadow-card">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-indigoJP">${place.name}</h3>
+            <a href="https://tenki.jp/forecast/${place.tenki}/" target="_blank" rel="noopener noreferrer"
+              aria-label="${place.name}的 tenki.jp 地區預報（另開分頁）"
+              class="shrink-0 py-1 text-[11px] font-semibold text-indigoJP underline">tenki.jp 地區預報 ↗</a>
+          </div>
+          ${details}
+        </li>`;
+      }).join('');
+    }
+
+    async function refreshWeather() {
+      weatherRequest?.abort();
+      weatherRequest = null;
+      weatherRefreshButton.disabled = false;
+
+      const today = japanDate.format(new Date());
+      const nextDay = weatherDates.findIndex(date => date >= today);
+      const dayIndex = selectedWeatherDay ?? (nextDay < 0 ? DAYS.length - 1 : nextDay);
+      const day = DAYS[dayIndex];
+      const date = weatherDates[dayIndex];
+      const places = day.weatherPlaces.map(id => WEATHER_PLACES[id]);
+      const daysAhead = (Date.parse(date) - Date.parse(today)) / 86_400_000;
+
+      weatherDaySelect.value = String(dayIndex);
+      document.getElementById('weather-route').textContent = day.title;
+      renderWeatherCards(places);
+
+      if (daysAhead < 0) {
+        weatherStatus.textContent = '此行程日期已過。tenki.jp 連結會顯示各地目前的預報。';
+        return;
+      }
+      if (daysAhead >= MAX_FORECAST_DAYS) {
+        weatherStatus.textContent = '這天尚未進入預報範圍，請在距離該日期 15 天內再更新。';
+        return;
+      }
+
+      const request = new AbortController();
+      weatherRequest = request;
+      weatherRefreshButton.disabled = true;
+      weatherStatus.textContent = '正在取得預報…';
+      const timeout = setTimeout(() => request.abort(), 12000);
+      const query = new URLSearchParams({
+        latitude: places.map(place => place.lat).join(','),
+        longitude: places.map(place => place.lon).join(','),
+        timezone: JAPAN_TIMEZONE,
+        forecast_days: String(daysAhead + 1),
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+      });
+
+      try {
+        const response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`, {
+          cache: 'no-store', signal: request.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (weatherRequest !== request) return;
+
+        const locations = Array.isArray(data) ? data : [data];
+        if (locations.length !== places.length) throw new Error('Unexpected number of locations');
+        const forecasts = locations.map(location => weatherForDate(location?.daily, date));
+        renderWeatherCards(places, forecasts, '暫無這一天的預報');
+        weatherStatus.textContent = forecasts.some(Boolean)
+          ? `查詢時間 ${japanTime.format(new Date())}（日本時間）`
+          : '暫時查不到這一天的預報，可稍後再更新。';
+      } catch {
+        if (weatherRequest === request) {
+          weatherStatus.textContent = '目前無法取得預報，請重試，或開啟各地的 tenki.jp 預報。';
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (weatherRequest === request) {
+          weatherRequest = null;
+          weatherRefreshButton.disabled = false;
+        }
+      }
+    }
+
+    // =========================================================================
     // 渲染：票券分頁
     // =========================================================================
     function renderTicketsTab() {
@@ -1096,7 +1278,8 @@
       map: '環狀路線',
       itinerary: '每日行程',
       tickets: '票券速查',
-      stay: '住宿待辦'
+      stay: '住宿待辦',
+      weather: '旅程天氣'
     };
 
     function switchTab(tabName) {
@@ -1113,6 +1296,7 @@
 
       document.getElementById('header-badge').textContent = TAB_TITLES[tabName];
       window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tabName === 'weather') refreshWeather();
     }
 
     // 行程卡片左右滑動切換天數
@@ -1135,6 +1319,15 @@
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+
+    weatherDaySelect.innerHTML = DAYS.map((day, index) =>
+      `<option value="${index}">D${day.day} · ${day.date}（${day.weekday}）</option>`
+    ).join('');
+    weatherDaySelect.addEventListener('change', () => {
+      selectedWeatherDay = Number(weatherDaySelect.value);
+      refreshWeather();
+    });
+    weatherRefreshButton.addEventListener('click', refreshWeather);
 
     document.getElementById('btn-prev-day').addEventListener('click', () => {
       if (currentDayIndex > 0) selectDay(currentDayIndex - 1);
